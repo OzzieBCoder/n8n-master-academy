@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>N8n Master Academy - Learn Automation Step by Step</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Login Modal -->
+  <div class="modal" id="loginModal">
+    <div class="modal-content">
+      <h2>Welcome to N8n Master Academy</h2>
+      <p>Start your journey to becoming an n8n expert! Your progress will be saved across all devices.</p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Email Address *</label>
+          <input type="email" id="loginEmail" required placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+          <label for="loginDisplayName">Display Name (optional)</label>
+          <input type="text" id="loginDisplayName" placeholder="Your Name">
+        </div>
+        <button type="submit" class="btn-primary">Start Learning</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo">
+          <h1>🎓 N8n Master Academy</h1>
+          <p class="tagline">Your Personal AI Growth Consultant Training</p>
+        </div>
+        <div class="header-right">
+          <div class="sync-info">
+            <div id="syncStatus">⚪ Not synced</div>
+            <button id="manualSyncBtn" class="btn-icon" title="Sync now">🔄</button>
+            <div id="lastSyncTime" class="sync-time"></div>
+          </div>
+          <div id="userInfo"></div>
+        </div>
+      </div>
+      
+      <!-- Progress Bar -->
+      <div class="progress-container">
+        <div class="progress-bar">
+          <div class="progress-fill" id="overallProgress" style="width: 0%"></div>
+        </div>
+        <div class="progress-text" id="progressText">0/40 Projects Complete (0%)</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- Navigation Tabs -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="projects">📚 Projects</button>
+      <button class="tab-btn" data-tab="progress">📊 Progress</button>
+      <button class="tab-btn" data-tab="quiz">🎓 Quizzes</button>
+      <button class="tab-btn" data-tab="debugging">🐛 Debugging</button>
+      <button class="tab-btn" data-tab="settings">⚙️ Settings</button>
+    </nav>
+
+    <!-- Projects Tab -->
+    <div class="tab-content active" id="projectsTab">
+      <div class="projects-section">
+        <!-- Level Selection -->
+        <div id="levelSelection"></div>
+        
+        <!-- Projects Container -->
+        <div id="projectsContainer"></div>
+      </div>
+    </div>
+
+    <!-- Progress Tab -->
+    <div class="tab-content" id="progressTab">
+      <div id="progressContent"></div>
+      
+      <div class="achievements-section">
+        <h2>🏆 Achievements</h2>
+        <div id="achievementsList"></div>
+      </div>
+    </div>
+
+    <!-- Quiz Tab -->
+    <div class="tab-content" id="quizTab">
+      <div id="quizContent"></div>
+    </div>
+
+    <!-- Debugging Tab -->
+    <div class="tab-content" id="debuggingTab">
+      <div id="debuggingContent">
+        <div class="debugging-guide">
+          <h2>🐛 Common Issues & Solutions</h2>
+          
+          <div class="debug-section">
+            <h3>Authentication Issues</h3>
+            <div class="debug-item">
+              <h4>401 Unauthorized Errors</h4>
+              <p><strong>Problem:</strong> API returns 401 status code</p>
+              <p><strong>Solutions:</strong></p>
+              <ul>
+                <li>Verify API key is correct and active</li>
+                <li>Check if Authorization header format is correct (Bearer token, API key header name)</li>
+                <li>Ensure credentials are properly configured in n8n</li>
+                <li>Check if API key has expired or been revoked</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="debug-section">
+            <h3>Data Format Issues</h3>
+            <div class="debug-item">
+              <h4>Cannot read property of undefined</h4>
+              <p><strong>Problem:</strong> Trying to access nested data that doesn't exist</p>
+              <p><strong>Solutions:</strong></p>
+              <ul>
+                <li>Use optional chaining: $json?.field?.subfield</li>
+                <li>Check execution data to see actual structure</li>
+                <li>Add IF node to check if field exists before accessing</li>
+                <li>Use default values: $json["field"] ?? "default"</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="debug-section">
+            <h3>Webhook Issues</h3>
+            <div class="debug-item">
+              <h4>Webhook not receiving data</h4>
+              <p><strong>Problem:</strong> Webhook node shows no executions</p>
+              <p><strong>Solutions:</strong></p>
+              <ul>
+                <li>Ensure workflow is ACTIVATED (not just saved)</li>
+                <li>Use test webhook URL for development</li>
+                <li>Check webhook URL is correctly configured in sending service</li>
+                <li>Verify HTTP method matches (POST vs GET)</li>
+                <li>Test with curl or Postman first</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="debug-section">
+            <h3>Rate Limiting</h3>
+            <div class="debug-item">
+              <h4>429 Too Many Requests</h4>
+              <p><strong>Problem:</strong> API rejecting requests due to rate limits</p>
+              <p><strong>Solutions:</strong></p>
+              <ul>
+                <li>Add Wait node between requests</li>
+                <li>Implement exponential backoff</li>
+                <li>Check X-RateLimit-Remaining header</li>
+                <li>Use batch operations if API supports them</li>
+                <li>Reduce schedule frequency</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="debug-section">
+            <h3>Execution Failures</h3>
+            <div class="debug-item">
+              <h4>Workflow stops unexpectedly</h4>
+              <p><strong>Problem:</strong> Workflow execution stops at a node</p>
+              <p><strong>Solutions:</strong></p>
+              <ul>
+                <li>Check execution log for error messages</li>
+                <li>Enable "Continue on Fail" for nodes that might fail</li>
+                <li>Add Error Trigger node to catch errors</li>
+                <li>Use Pin Data to test nodes individually</li>
+                <li>Check for timeout issues (2-hour workflow limit)</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="debug-section">
+            <h3>Performance Issues</h3>
+            <div class="debug-item">
+              <h4>Workflow runs slowly</h4>
+              <p><strong>Problem:</strong> Workflow takes too long to complete</p>
+              <p><strong>Solutions:</strong></p>
+              <ul>
+                <li>Use batching to reduce API calls</li>
+                <li>Implement caching for frequently accessed data</li>
+                <li>Optimize database queries (use indexes)</li>
+                <li>Process items in parallel when possible</li>
+                <li>Profile execution to find bottlenecks</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="debug-section">
+            <h3>JSON & Data Issues</h3>
+            <div class="debug-item">
+              <h4>Unexpected JSON format</h4>
+              <p><strong>Problem:</strong> API returns data in different format than expected</p>
+              <p><strong>Solutions:</strong></p>
+              <ul>
+                <li>Use Set node to inspect actual data structure</li>
+                <li>Check API documentation for response format</li>
+                <li>Handle arrays vs single objects properly</li>
+                <li>Use Function node for complex transformations</li>
+                <li>Test with Pin Data first</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="debug-section">
+            <h3>Credential Issues</h3>
+            <div class="debug-item">
+              <h4>Credential connection fails</h4>
+              <p><strong>Problem:</strong> OAuth or credential setup not working</p>
+              <p><strong>Solutions:</strong></p>
+              <ul>
+                <li>Verify redirect URI matches exactly in OAuth app settings</li>
+                <li>Check if credentials have expired</li>
+                <li>Ensure proper scopes are requested</li>
+                <li>Test credential connection in n8n settings</li>
+                <li>Recreate credential if necessary</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="debug-section">
+            <h3>AI Integration Issues</h3>
+            <div class="debug-item">
+              <h4>Token limit exceeded</h4>
+              <p><strong>Problem:</strong> AI API returns token limit error</p>
+              <p><strong>Solutions:</strong></p>
+              <ul>
+                <li>Count tokens before sending (use tiktoken or similar)</li>
+                <li>Truncate long inputs</li>
+                <li>Split into smaller chunks</li>
+                <li>Use models with larger context windows</li>
+                <li>Optimize prompts to be more concise</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Tab -->
+    <div class="tab-content" id="settingsTab">
+      <div class="settings-section">
+        <h2>⚙️ Settings</h2>
+        
+        <div class="setting-item">
+          <div class="setting-info">
+            <h3>🌓 Dark Mode</h3>
+            <p>Toggle dark theme for comfortable learning</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="darkModeToggle">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info">
+            <h3>🚀 Smart Progression</h3>
+            <p>Automatically mark prerequisite projects as complete when you finish advanced projects</p>
+            <small>When enabled, completing an advanced project will also mark all its prerequisites as completed, saving you time and acknowledging your advanced knowledge.</small>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="smartProgressionToggle" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info">
+            <h3>💾 Data Management</h3>
+            <p>Your progress is automatically synced to the cloud</p>
+          </div>
+          <div class="setting-actions">
+            <button id="exportDataBtn" class="btn-secondary">Export Data</button>
+            <button id="clearDataBtn" class="btn-danger">Clear All Data</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Chatbot -->
+  <div class="chatbot-toggle" id="chatbotToggle">
+    💬
+  </div>
+
+  <div class="chatbot-window" id="chatbotWindow">
+    <div class="chatbot-header">
+      <h3>N8n Assistant</h3>
+      <button class="chatbot-close" id="chatbotClose">✕</button>
+    </div>
+    <div class="chatbot-messages" id="chatbotMessages">
+      <div class="chat-message bot">
+        Hi! I'm your N8n learning assistant. Ask me anything about automation, nodes, or workflows!
+      </div>
+    </div>
+    <form class="chatbot-input" id="chatbotForm">
+      <input type="text" id="chatbotInput" placeholder="Ask a question..." autocomplete="off">
+      <button type="submit">Send</button>
+    </form>
+  </div>
+
+  <!-- Notification Container -->
+  <div id="notificationContainer"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/curriculum.js"></script>
+  <script src="js/supabase-service.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
